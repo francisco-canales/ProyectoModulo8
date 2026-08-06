@@ -1,0 +1,118 @@
+================================================================
+ENTREGABLE - PROYECTO MÓDULO 8
+API Básica con Express y PostgreSQL preparada para Producción
+================================================================
+
+ESTUDIANTE : Francisco Canales
+FECHA      : 2026-08-05
+
+----------------------------------------------------------------
+1. ENLACE PÚBLICO AL REPOSITORIO GITHUB
+----------------------------------------------------------------
+PENDIENTE DE PUSH (se completa al subir el repositorio).
+El repositorio está inicializado y con commits locales en la rama `main`.
+
+Repositorio (rellenar tras publicar):
+  https://github.com/<usuario>/<repositorio>
+
+Procedimiento para publicar:
+  git remote add origin https://github.com/<usuario>/<repositorio>.git
+  git branch -M main
+  git push -u origin main
+
+Commits realizados durante el desarrollo (evidencia de uso adecuado):
+  a2118a1 docs+ci: plan de backups, documentacion, Dockerfile y pipeline CI/CD
+  be46b19 test: cobertura basica de la API y endpoint de salud
+  898e923 feat: API REST con Express, PostgreSQL y endpoint /health
+  47a23bd chore: configuracion inicial del proyecto (dependencias, gitignore, env)
+
+----------------------------------------------------------------
+2. URL PÚBLICA DE LA API DESPLEGADA
+----------------------------------------------------------------
+PENDIENTE DE DESPLIEGUE EN LA NUBE.
+El proyecto está configurado para Render (Blueprint/Docker).
+
+Al desplegar con el Blueprint `render.yaml`, la URL quedará:
+  https://api-modulo8.onrender.com
+
+Configuración del despliegue en Render:
+  1. Subir el repositorio a GitHub.
+  2. Render > New > Blueprint > conectar repositorio.
+  3. Render crea el servicio web y la base de datos PostgreSQL automáticamente.
+  4. Variables de entorno se inyectan desde `render.yaml` (DATABASE_URL, NODE_ENV, PORT).
+
+Endpoints disponibles una vez desplegada:
+  GET /health            -> monitoreo de operatividad
+  GET /productos         -> listar registros
+  GET /productos/:id     -> consultar un registro
+  POST /productos        -> agregar un registro
+
+----------------------------------------------------------------
+3. ENLACE AL DOCUMENTO DEL PLAN DE BACKUPS
+----------------------------------------------------------------
+  https://github.com/<usuario>/<repositorio>/blob/main/docs/BACKUP_PLAN.md
+
+Contenido del plan (resumen):
+  - Qué se respalda   : BD PostgreSQL (tabla productos), código, configuración, docs.
+  - Frecuencia        : pg_dump diario 03:00 UTC; código en cada commit.
+  - Almacenamiento    : S3 / Google Cloud Storage (30 días) y GitHub (indefinido).
+  - Recuperación      : pg_restore + validación con GET /health; playbook ante fallos
+                        de BD, de aplicación y de plataforma.
+
+----------------------------------------------------------------
+4. EVIDENCIA DEL MONITOREO CONFIGURADO
+----------------------------------------------------------------
+Endpoint de salud implementado en src/monitoring.js y expuesto en GET /health.
+
+Respuesta real capturada en ejecución local (06-08-2026):
+
+  $ curl http://localhost:3000/health
+  {"status":"ok","db":"up","uptime":1.48,"timestamp":"2026-08-06T00:52:53.280Z","responseTimeMs":6}
+
+  - 200 => API y base de datos operativas (status: ok)
+  - 503 => degradada (status: degraded, db: down)
+
+Además:
+  - Dockerfile incluye HEALTHCHECK que consulta /health cada 30 s.
+  - Render usa este endpoint como health check del servicio.
+
+----------------------------------------------------------------
+5. EVIDENCIA DEL PIPELINE CI/CD FUNCIONANDO
+----------------------------------------------------------------
+Pipeline en .github/workflows/deploy.yml (GitHub Actions).
+
+Jobs:
+  1. test   -> npm ci + npm test + verificación de .env.example
+                (se ejecuta en cada push a main y en cada PR a main)
+  2. deploy -> se ejecuta solo en push a main, tras pasar `test`,
+                dispara el despliegue en Render vía API
+                (requiere secrets: RENDER_API_KEY, RENDER_SERVICE_ID)
+
+Evidencia de la validación local (mismo comando que ejecuta el pipeline):
+
+  $ npm test
+  ✔ GET / responde 200 con los endpoints
+  ✔ GET /health responde JSON con status
+  ✔ Ruta inexistente responde 404
+  tests 3, pass 3, fail 0
+
+Para ver la evidencia del pipeline en GitHub:
+  Actions > seleccionar workflow > revisar runs y badges.
+  Configurar los secrets en Settings > Secrets and variables > Actions.
+
+================================================================
+ARCHIVOS RELEVANTES DEL PROYECTO
+================================================================
+  .github/workflows/deploy.yml  -> CI/CD
+  docs/BACKUP_PLAN.md           -> plan de backups
+  Dockerfile                    -> imagen de despliegue
+  render.yaml                   -> Blueprint Render (servicio + BD)
+  src/index.js                  -> servidor Express + /health
+  src/db.js                     -> pool PostgreSQL
+  src/monitoring.js             -> check de salud
+  src/models/productos.js       -> operaciones sobre la tabla productos
+  src/routes/productos.js       -> rutas CRUD
+  tests/api.test.js             -> tests
+  .env.example                  -> plantilla de variables de entorno
+  README.md                     -> instalación y configuración
+================================================================
