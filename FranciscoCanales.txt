@@ -1,7 +1,4 @@
-================================================================
-ENTREGABLE - PROYECTO MÓDULO 8
-API Básica con Express y PostgreSQL preparada para Producción
-================================================================
+
 
 ESTUDIANTE : Francisco Canales
 FECHA      : 2026-08-05
@@ -9,39 +6,15 @@ FECHA      : 2026-08-05
 ----------------------------------------------------------------
 1. ENLACE PÚBLICO AL REPOSITORIO GITHUB
 ----------------------------------------------------------------
-PENDIENTE DE PUSH (se completa al subir el repositorio).
-El repositorio está inicializado y con commits locales en la rama `main`.
-
-Repositorio (rellenar tras publicar):
-  https://github.com/<usuario>/<repositorio>
-
-Procedimiento para publicar:
-  git remote add origin https://github.com/<usuario>/<repositorio>.git
-  git branch -M main
-  git push -u origin main
-
-Commits realizados durante el desarrollo (evidencia de uso adecuado):
-  a2118a1 docs+ci: plan de backups, documentacion, Dockerfile y pipeline CI/CD
-  be46b19 test: cobertura basica de la API y endpoint de salud
-  898e923 feat: API REST con Express, PostgreSQL y endpoint /health
-  47a23bd chore: configuracion inicial del proyecto (dependencias, gitignore, env)
+https://github.com/francisco-canales/ProyectoModulo8.git
 
 ----------------------------------------------------------------
 2. URL PÚBLICA DE LA API DESPLEGADA
 ----------------------------------------------------------------
-PENDIENTE DE DESPLIEGUE EN LA NUBE.
-El proyecto está configurado para Render (Blueprint/Docker).
-
-Al desplegar con el Blueprint `render.yaml`, la URL quedará:
   https://api-modulo8.onrender.com
 
-Configuración del despliegue en Render:
-  1. Subir el repositorio a GitHub.
-  2. Render > New > Blueprint > conectar repositorio.
-  3. Render crea el servicio web y la base de datos PostgreSQL automáticamente.
-  4. Variables de entorno se inyectan desde `render.yaml` (DATABASE_URL, NODE_ENV, PORT).
 
-Endpoints disponibles una vez desplegada:
+Endpoints disponibles:
   GET /health            -> monitoreo de operatividad
   GET /productos         -> listar registros
   GET /productos/:id     -> consultar un registro
@@ -50,14 +23,7 @@ Endpoints disponibles una vez desplegada:
 ----------------------------------------------------------------
 3. ENLACE AL DOCUMENTO DEL PLAN DE BACKUPS
 ----------------------------------------------------------------
-  https://github.com/<usuario>/<repositorio>/blob/main/docs/BACKUP_PLAN.md
-
-Contenido del plan (resumen):
-  - Qué se respalda   : BD PostgreSQL (tabla productos), código, configuración, docs.
-  - Frecuencia        : pg_dump diario 03:00 UTC; código en cada commit.
-  - Almacenamiento    : S3 / Google Cloud Storage (30 días) y GitHub (indefinido).
-  - Recuperación      : pg_restore + validación con GET /health; playbook ante fallos
-                        de BD, de aplicación y de plataforma.
+https://github.com/francisco-canales/ProyectoModulo8/blob/main/docs/BACKUP_PLAN.md
 
 ----------------------------------------------------------------
 4. EVIDENCIA DEL MONITOREO CONFIGURADO
@@ -100,19 +66,3 @@ Para ver la evidencia del pipeline en GitHub:
   Actions > seleccionar workflow > revisar runs y badges.
   Configurar los secrets en Settings > Secrets and variables > Actions.
 
-================================================================
-ARCHIVOS RELEVANTES DEL PROYECTO
-================================================================
-  .github/workflows/deploy.yml  -> CI/CD
-  docs/BACKUP_PLAN.md           -> plan de backups
-  Dockerfile                    -> imagen de despliegue
-  render.yaml                   -> Blueprint Render (servicio + BD)
-  src/index.js                  -> servidor Express + /health
-  src/db.js                     -> pool PostgreSQL
-  src/monitoring.js             -> check de salud
-  src/models/productos.js       -> operaciones sobre la tabla productos
-  src/routes/productos.js       -> rutas CRUD
-  tests/api.test.js             -> tests
-  .env.example                  -> plantilla de variables de entorno
-  README.md                     -> instalación y configuración
-================================================================
