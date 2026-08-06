@@ -1,6 +1,6 @@
 
 
-ESTUDIANTE : Francisco Canales
+ESTUDIANTE : Francisco Arcides Canales Sorto
 FECHA      : 2026-08-05
 
 ----------------------------------------------------------------
@@ -28,6 +28,7 @@ https://github.com/francisco-canales/ProyectoModulo8/blob/main/docs/BACKUP_PLAN.
 ----------------------------------------------------------------
 4. EVIDENCIA DEL MONITOREO CONFIGURADO
 ----------------------------------------------------------------
+https://api-modulo8.onrender.com/health
 Endpoint de salud implementado en src/monitoring.js y expuesto en GET /health.
 
 Respuesta real capturada en ejecución local (06-08-2026):
@@ -36,15 +37,12 @@ Respuesta real capturada en ejecución local (06-08-2026):
   {"status":"ok","db":"up","uptime":1.48,"timestamp":"2026-08-06T00:52:53.280Z","responseTimeMs":6}
 
   - 200 => API y base de datos operativas (status: ok)
-  - 503 => degradada (status: degraded, db: down)
 
-Además:
-  - Dockerfile incluye HEALTHCHECK que consulta /health cada 30 s.
-  - Render usa este endpoint como health check del servicio.
 
 ----------------------------------------------------------------
 5. EVIDENCIA DEL PIPELINE CI/CD FUNCIONANDO
 ----------------------------------------------------------------
+https://github.com/francisco-canales/ProyectoModulo8/actions
 Pipeline en .github/workflows/deploy.yml (GitHub Actions).
 
 Jobs:
@@ -52,7 +50,7 @@ Jobs:
                 (se ejecuta en cada push a main y en cada PR a main)
   2. deploy -> se ejecuta solo en push a main, tras pasar `test`,
                 dispara el despliegue en Render vía API
-                (requiere secrets: RENDER_API_KEY, RENDER_SERVICE_ID)
+
 
 Evidencia de la validación local (mismo comando que ejecuta el pipeline):
 
@@ -64,5 +62,6 @@ Evidencia de la validación local (mismo comando que ejecuta el pipeline):
 
 Para ver la evidencia del pipeline en GitHub:
   Actions > seleccionar workflow > revisar runs y badges.
-  Configurar los secrets en Settings > Secrets and variables > Actions.
+  https://github.com/francisco-canales/ProyectoModulo8/actions
+
 
