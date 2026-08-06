@@ -2,6 +2,7 @@ const express = require('express');
 require('dotenv').config();
 
 const pool = require('./db');
+const { connectionString, maskConnectionString } = pool;
 const { health, SCHEMA } = require('./monitoring');
 const productosRouter = require('./routes/productos');
 
@@ -33,15 +34,42 @@ app.use((err, _req, res, _next) => {
 });
 
 const PORT = process.env.PORT || 3000;
+const MAX_DB_ATTEMPTS = 10;
+const DB_RETRY_DELAY_MS = 5000;
+
+async function waitForDatabase() {
+  for (let attempt = 1; attempt <= MAX_DB_ATTEMPTS; attempt += 1) {
+    try {
+      await pool.query('SELECT 1');
+      return true;
+    } catch (err) {
+      console.error(
+        `[${attempt}/${MAX_DB_ATTEMPTS}] PostgreSQL no disponible:`,
+        err.message || JSON.stringify(err)
+      );
+      if (attempt === MAX_DB_ATTEMPTS) return false;
+      await new Promise((resolve) => setTimeout(resolve, DB_RETRY_DELAY_MS));
+    }
+  }
+  return false;
+}
 
 async function start() {
+  const dbReady = await waitForDatabase();
+  if (!dbReady) {
+    console.error('No se pudo conectar a PostgreSQL tras varios intentos.');
+    console.error('DATABASE_URL configurada:', maskConnectionString(connectionString));
+    console.error('NODE_ENV:', process.env.NODE_ENV);
+    process.exit(1);
+  }
+
   try {
     await pool.query(SCHEMA);
     app.listen(PORT, () => {
       console.log(`API escuchando en el puerto ${PORT}`);
     });
   } catch (err) {
-    console.error('No se pudo iniciar la base de datos:', err.message);
+    console.error('No se pudo inicializar el esquema:', err.message || err);
     process.exit(1);
   }
 }
